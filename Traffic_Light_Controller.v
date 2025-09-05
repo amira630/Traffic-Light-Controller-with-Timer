@@ -3,10 +3,10 @@ module Traffic_Light_Controller #(parameter GREEN_TIME = 4'd10,  // Duration for
 (    
     input wire       clk,      // System clock
     input wire       rst_n,    // Active low reset
-    output reg [2:0] North,    // North traffic light (3 bits for Red, Yellow, Green)
-    output reg [2:0] South,    // South traffic light (3 bits for Red, Yellow, Green)
-    output reg [2:0] East,     // East traffic light (3 bits for Red, Yellow, Green)
-    output reg [2:0] West      // West traffic light (3 bits for Red, Yellow, Green)
+    output reg [2:0] North,    // North traffic light (3 bits for Green, Yellow, Red)
+    output reg [2:0] South,    // South traffic light (3 bits for Green, Yellow, Red)
+    output reg [2:0] East,     // East traffic light (3 bits for Green, Yellow, Red)
+    output reg [2:0] West      // West traffic light (3 bits for Green, Yellow, Red)
 );
 
     reg [3:0] timer; // 4-bit timer for state duration
@@ -28,7 +28,10 @@ module Traffic_Light_Controller #(parameter GREEN_TIME = 4'd10,  // Duration for
         end
         else begin
             current_state <= next_state;
-            timer <= (current_state == next_state) ? (timer + 1) : 4'b0000;
+            if (current_state == next_state)
+                timer <= timer + 1;
+            else
+                timer <= 4'b0000;
         end
     end
 
@@ -36,25 +39,25 @@ module Traffic_Light_Controller #(parameter GREEN_TIME = 4'd10,  // Duration for
     always @(*) begin
         case (current_state)
             N_S_G: begin
-                if (timer < GREEN_TIME)
+                if (timer < (GREEN_TIME-1))
                     next_state = N_S_G;
                 else 
                     next_state = N_S_Y;
             end
             N_S_Y: begin
-                if (timer < YELLOW_TIME)
+                if (timer < (YELLOW_TIME-1))
                     next_state = N_S_Y;
                 else 
                     next_state = E_W_G;
             end
             E_W_G: begin
-                if (timer < GREEN_TIME)
+                if (timer < (GREEN_TIME-1))
                     next_state = E_W_G;
                 else 
                     next_state = E_W_Y;
             end
             E_W_Y: begin
-                if (timer < YELLOW_TIME)
+                if (timer < (YELLOW_TIME-1))
                     next_state = E_W_Y;
                 else 
                     next_state = N_S_G;
@@ -67,34 +70,34 @@ module Traffic_Light_Controller #(parameter GREEN_TIME = 4'd10,  // Duration for
     always @(*) begin
         case (current_state)
             N_S_G: begin
-                North = 3'b001; // Green
-                South = 3'b001; // Green
-                East  = 3'b100; // Red
-                West  = 3'b100; // Red
+                North = 3'b100; // Green
+                South = 3'b100; // Green
+                East  = 3'b001; // Red
+                West  = 3'b001; // Red
             end
             N_S_Y: begin
                 North = 3'b010; // Yellow
                 South = 3'b010; // Yellow
-                East  = 3'b100; // Red
-                West  = 3'b100; // Red
+                East  = 3'b001; // Red
+                West  = 3'b001; // Red
             end
             E_W_G: begin
-                North = 3'b100; // Red
-                South = 3'b100; // Red
-                East  = 3'b001; // Green
-                West  = 3'b001; // Green
+                North = 3'b001; // Red
+                South = 3'b001; // Red
+                East  = 3'b100; // Green
+                West  = 3'b100; // Green
             end
             E_W_Y: begin
-                North = 3'b100; // Red
-                South = 3'b100; // Red
+                North = 3'b001; // Red
+                South = 3'b001; // Red
                 East  = 3'b010; // Yellow
                 West  = 3'b010; // Yellow
             end
             default: begin
-                North = 3'b001; // Green
-                South = 3'b001; // Green
-                East  = 3'b100; // Red
-                West  = 3'b100; // Red
+                North = 3'b100; // Green
+                South = 3'b100; // Green
+                East  = 3'b001; // Red
+                West  = 3'b001; // Red
             end
         endcase
     end
