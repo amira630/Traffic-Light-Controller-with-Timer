@@ -1,4 +1,4 @@
-module TOP #(parameter HALF_INPUT_FREQ = 25_000_000,
+module TOP #(parameter HALF_INPUT_FREQ = 50_000_000,
                        GREEN_TIME = 4'd10,  // Duration for Green light
                        YELLOW_TIME = 4'd3)  // Duration for Yellow light
 (

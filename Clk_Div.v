@@ -1,4 +1,4 @@
-module Clk_Div #(parameter HALF_INPUT_FREQ = 25_000_000)(
+module Clk_Div #(parameter HALF_INPUT_FREQ = 50_000_000)(
     input wire clk,         // Input clock (e.g., 50 MHz)
     input wire rst_n,       // Active low reset
     output reg div_clk      // Output divided clock (1 Hz)
